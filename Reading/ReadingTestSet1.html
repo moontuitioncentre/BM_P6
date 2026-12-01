@@ -1933,8 +1933,9 @@ const originalWords = [
 const students = {
 
 "Year 6":[
-"Rowell",
-"张嘉欣"
+"Wong Kai Ze",
+"张嘉欣",
+"陈意婷"
 ]
 
 };
@@ -2969,9 +2970,7 @@ showResult();
 
 
 function checkAnswer(text) {
-    if (isChecking) {
-        return;
-    }
+    if (isChecking) return;
 
     isChecking = true;
 
@@ -2980,7 +2979,7 @@ function checkAnswer(text) {
         return;
     }
 
-    // 标准化马来文：统一大小写、标点和空格
+    // 标准化马来文
     function normalizeMalay(value) {
         return String(value || "")
             .toLowerCase()
@@ -2995,99 +2994,19 @@ function checkAnswer(text) {
     console.log("学生读出的内容:", cleanText);
     console.log("目标词汇:", answer);
 
-    // 没有识别到语音，不直接判对
+    // 没有识别到语音
     if (!cleanText || !answer) {
         isChecking = false;
         resultDiv.innerHTML = "❌ 没有听清楚，请再试一次";
         return;
     }
 
-    
-    // ===== 马来文宽松发音判断 =====
+    // ===== 严格判断：必须完整匹配 =====
+    const isCorrect = cleanText === answer;
 
-    const targetCompact = answer.replace(/\s+/g, "");
-    const spokenTokens = cleanText.split(/\s+/).filter(Boolean);
-    const targetTokenCount = answer.split(/\s+/).length;
+    console.log("严格匹配结果:", isCorrect);
 
-    let similarity = 0;
-
-    // 忽略空格，例如：
-    // dikitar 和 di kitar 可以视为相同
-    // alam sekitar 和 alamsekitar 可以视为相同
-    if (
-        targetCompact.length >= 5 &&
-        spokenTokens.join("").includes(targetCompact)
-    ) {
-        similarity = 1;
-    }
-
-    // 比较连续词组，允许 Chrome 把一个词拆成两个词
-    // 或把两个词识别成相近的连续词
-    for (
-        let start = 0;
-        start < spokenTokens.length;
-        start++
-    ) {
-        for (
-            let count = Math.max(1, targetTokenCount - 1);
-            count <= targetTokenCount + 1;
-            count++
-        ) {
-            if (start + count > spokenTokens.length) {
-                continue;
-            }
-
-            const spokenCandidate = spokenTokens
-                .slice(start, start + count)
-                .join("")
-                .replace(/[^a-z]/g, "");
-
-            if (!spokenCandidate) {
-                continue;
-            }
-
-            const maxLength = Math.max(
-                targetCompact.length,
-                spokenCandidate.length
-            );
-
-            const distance = levenshtein(
-                targetCompact,
-                spokenCandidate
-            );
-
-            const wordSimilarity =
-                1 - distance / maxLength;
-
-            if (wordSimilarity > similarity) {
-                similarity = wordSimilarity;
-            }
-        }
-    }
-
-    // 更宽松的判断标准
-    let threshold;
-
-    // 特别处理容易被 Chrome 误识别的马来文
-    if (targetCompact === "tin") {
-        threshold = 0.50;
-    } else if (targetCompact === "majmuk") {
-        threshold = 0.55;
-    } else if (targetCompact.length <= 3) {
-        threshold = 0.90;
-    } else if (targetCompact.length <= 7) {
-        threshold = 0.72;
-    } else {
-        threshold = 0.70;
-    }
-
-    console.log("学生识别结果:", cleanText);
-    console.log("目标词汇:", answer);
-    console.log("相似度:", similarity);
-    console.log("判断标准:", threshold);
-
-
-    if (similarity >= threshold) {
+    if (isCorrect) {
         // ===== 答对 =====
         stopListening();
         isChecking = false;
@@ -3120,7 +3039,7 @@ function checkAnswer(text) {
         }, 800);
 
     } else {
-        // ===== 答错：允许学生重读 =====
+        // ===== 答错：不允许通过，重新读 =====
         isChecking = false;
 
         const currentWord = words[current];
@@ -3137,14 +3056,9 @@ function checkAnswer(text) {
         }
 
         document.body.className = "incorrect";
-        resultDiv.innerHTML = "❌ 再试一次";
+        resultDiv.innerHTML = "❌ 读错了，请再试一次";
     }
 }
-
-// =======================
-// 过滤重复
-// 猫猫猫 -> 猫
-// =======================
 
 
 function removeRepeat(text){
