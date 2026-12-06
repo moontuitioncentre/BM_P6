@@ -3007,6 +3007,11 @@ if (answer === "ayat majmuk") {
     }
 }
 
+// ===== di 特别语音识别纠正 =====
+if (answer === "di" && cleanText === "d") {
+    cleanText = "di";
+}
+
     console.log("学生读出的内容:", cleanText);
     console.log("目标词汇:", answer);
 
