@@ -2989,7 +2989,22 @@ function checkAnswer(text) {
     }
 
     const answer = normalizeMalay(words[current]);
-    const cleanText = normalizeMalay(text);
+    let cleanText = normalizeMalay(text);
+
+    // ===== Ayat Majmuk 特别语音识别纠正 =====
+if (answer === "ayat majmuk") {
+
+    const majmukVariants = [
+        "ayat march muk",
+        "ayat marchmuk",
+        "ayat maj muk",
+        "ayat majmook"
+    ];
+
+    if (majmukVariants.includes(cleanText)) {
+        cleanText = "ayat majmuk";
+    }
+}
 
     console.log("学生读出的内容:", cleanText);
     console.log("目标词汇:", answer);
